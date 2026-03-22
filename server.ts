@@ -21,6 +21,11 @@ import "./src/tools/visual/render-svg.js";
 import "./src/tools/visual/inspect-element.js";
 import "./src/tools/visual/compare-svgs.js";
 
+// Register animation motion tools (Phase 4)
+import "./src/tools/visual/storyboard.js";
+import "./src/tools/visual/render-animation-gif.js";
+import "./src/tools/visual/timeline-diagram.js";
+
 // Register workflow tools
 import "./src/tools/workflow/scene-blueprint.js";
 import "./src/tools/workflow/animation-plan.js";
