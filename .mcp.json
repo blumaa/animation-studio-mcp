@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "animation-studio": {
+      "command": "bun",
+      "args": ["run", "start"],
+      "cwd": "."
+    }
+  }
+}
