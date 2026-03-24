@@ -6,11 +6,12 @@ import {
   createBoundingBoxOverlays,
   createCoordinateLabels,
 } from "../../rendering/overlay.js";
+import { validateScene } from "../../validation/scene-validator.js";
 
 registerTool({
   name: "render_svg",
   description:
-    "Render SVG markup to a PNG image with optional debug overlays. Use this to visually verify SVG output. Options: showGrid (coordinate grid), showBoundingBoxes (element bounds with IDs), showCoordinates (center points). Accepts inline SVG string or file path.",
+    "Render SVG markup to a PNG image with optional debug overlays. IMPORTANT: Use this after EVERY SVG change to visually verify your work — never deliver without rendering. Automatically runs a quick quality scan and reports off-viewport or too-small elements. Options: showGrid (coordinate grid), showBoundingBoxes (recommended for layout verification), showCoordinates (center points). Accepts inline SVG string or file path.",
   inputSchema: {
     type: "object",
     properties: {
@@ -79,6 +80,19 @@ registerTool({
       }
     }
 
+    // If content is HTML with embedded SVG, extract the SVG
+    if (svgString && (svgString.includes("<!DOCTYPE") || svgString.includes("<html"))) {
+      const svgMatch = svgString.match(/<svg[\s\S]*<\/svg>/i);
+      if (svgMatch) {
+        svgString = svgMatch[0];
+      } else {
+        return {
+          content: [{ type: "text" as const, text: "Error: HTML file does not contain an SVG element" }],
+          isError: true,
+        };
+      }
+    }
+
     if (!svgString) {
       return {
         content: [{ type: "text" as const, text: "Error: no SVG content" }],
@@ -112,6 +126,21 @@ registerTool({
       const pngBuffer = renderSvgToPng(finalSvg, { width });
       const base64 = pngBuffer.toString("base64");
 
+      // Quick validation pass — non-blocking
+      let warningText = "";
+      try {
+        const quickResult = validateScene(svgString!, { quickMode: true });
+        if (quickResult.issues.length > 0) {
+          warningText =
+            `\n\nQUALITY WARNINGS (${quickResult.issues.length} issue${quickResult.issues.length > 1 ? "s" : ""} — run validate_scene for full report):\n` +
+            quickResult.issues
+              .map((i) => `- [${i.category}] ${i.message}`)
+              .join("\n");
+        }
+      } catch {
+        // Validation is advisory — never break rendering
+      }
+
       return {
         content: [
           {
@@ -121,7 +150,7 @@ registerTool({
           },
           {
             type: "text" as const,
-            text: `Rendered SVG: ${dims.width}x${dims.height} (output width: ${width}px). Overlays: ${[showGrid && "grid", showBoundingBoxes && "bounding-boxes", showCoordinates && "coordinates"].filter(Boolean).join(", ") || "none"}`,
+            text: `Rendered SVG: ${dims.width}x${dims.height} (output width: ${width}px). Overlays: ${[showGrid && "grid", showBoundingBoxes && "bounding-boxes", showCoordinates && "coordinates"].filter(Boolean).join(", ") || "none"}${warningText}`,
           },
         ],
       };

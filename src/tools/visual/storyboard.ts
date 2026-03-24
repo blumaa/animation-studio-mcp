@@ -1,6 +1,6 @@
-import { chromium } from "playwright";
 import sharp from "sharp";
 import { registerTool } from "../../registry.js";
+import { launchAnimationPage, closeBrowser } from "./playwright-utils.js";
 
 registerTool({
   name: "storyboard",
@@ -54,34 +54,30 @@ registerTool({
       };
     }
 
-    const html = buildAnimationHtml(svg, gsapCode, width, height);
-
-    let browser;
+    let browser = null;
     try {
-      browser = await chromium.launch({ headless: true });
-      const page = await browser.newPage();
-      await page.setViewportSize({ width, height });
-      await page.setContent(html, { waitUntil: "networkidle" });
-
-      // Wait for GSAP to load and timeline to be created
-      await page.waitForFunction("window.tl !== undefined", { timeout: 10000 });
-      // Pause the timeline
-      await page.evaluate("void window.tl.pause()");
+      const result = await launchAnimationPage({
+        svg,
+        gsapCode,
+        width,
+        height,
+        waitForTimeline: true,
+      });
+      browser = result.browser;
+      const { page } = result;
 
       const frames: Buffer[] = [];
 
       for (const t of capturePoints) {
         await page.evaluate(`void window.tl.seek(${t})`);
-        // Small delay for render
         await page.waitForTimeout(50);
         const screenshot = await page.screenshot({ type: "png" });
         frames.push(Buffer.from(screenshot));
       }
 
-      await browser.close();
+      await closeBrowser(browser);
       browser = null;
 
-      // Compose into filmstrip
       const filmstrip = await composeFilmstrip(frames, capturePoints, width, height);
       const base64 = filmstrip.toString("base64");
 
@@ -99,7 +95,7 @@ registerTool({
         ],
       };
     } catch (err) {
-      if (browser) await browser.close();
+      await closeBrowser(browser);
       return {
         content: [
           {
@@ -112,32 +108,6 @@ registerTool({
     }
   },
 });
-
-function buildAnimationHtml(
-  svg: string,
-  gsapCode: string,
-  width: number,
-  height: number
-): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-<style>
-  * { margin: 0; padding: 0; }
-  body { width: ${width}px; height: ${height}px; overflow: hidden; background: white; }
-  svg { width: 100%; height: 100%; }
-</style>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"><\/script>
-</head>
-<body>
-${svg}
-<script>
-  // User's GSAP code — should assign to window.tl
-  ${gsapCode}
-<\/script>
-</body>
-</html>`;
-}
 
 async function composeFilmstrip(
   frames: Buffer[],
@@ -152,19 +122,14 @@ async function composeFilmstrip(
 
   const layers: sharp.OverlayOptions[] = [];
 
-  // Add each frame
   for (let i = 0; i < frames.length; i++) {
     const x = i * (frameWidth + gap);
-
-    // Resize frame to exact dimensions
     const resized = await sharp(frames[i])
       .resize(frameWidth, frameHeight, { fit: "cover" })
       .toBuffer();
-
     layers.push({ input: resized, left: x, top: 0 });
   }
 
-  // Add time labels
   const labelSvg = `<svg width="${totalWidth}" height="${labelHeight}" xmlns="http://www.w3.org/2000/svg">
 ${timeLabels
   .map((t, i) => {

@@ -1,7 +1,7 @@
-import { chromium } from "playwright";
 import GIFEncoder from "gif-encoder-2";
 import sharp from "sharp";
 import { registerTool } from "../../registry.js";
+import { launchAnimationPage, closeBrowser } from "./playwright-utils.js";
 
 registerTool({
   name: "render_animation_gif",
@@ -65,34 +65,31 @@ registerTool({
       };
     }
 
-    const html = buildHtml(svg, gsapCode, width, height);
-
-    let browser;
+    let browser = null;
     try {
-      browser = await chromium.launch({ headless: true });
-      const page = await browser.newPage();
-      await page.setViewportSize({ width, height });
-      await page.setContent(html, { waitUntil: "networkidle" });
+      const result = await launchAnimationPage({
+        svg,
+        gsapCode,
+        width,
+        height,
+        waitForTimeline: true,
+      });
+      browser = result.browser;
+      const { page } = result;
 
-      await page.waitForFunction("window.tl !== undefined", { timeout: 10000 });
-      await page.evaluate("void window.tl.pause()");
-
-      // Create GIF encoder
       const encoder = new GIFEncoder(width, height);
       encoder.setDelay(Math.round(1000 / fps));
       encoder.setRepeat(loop ? 0 : -1);
       encoder.setQuality(10);
       encoder.start();
 
-      // Capture frames
       for (let i = 0; i <= totalFrames; i++) {
         const t = (i / totalFrames) * duration;
         await page.evaluate(`void window.tl.seek(${t})`);
-        await page.waitForTimeout(16); // Wait one frame for render
+        await page.waitForTimeout(16);
 
         const screenshot = await page.screenshot({ type: "png" });
 
-        // Convert PNG to raw RGBA for GIF encoder
         const { data } = await sharp(Buffer.from(screenshot))
           .resize(width, height, { fit: "cover" })
           .ensureAlpha()
@@ -103,7 +100,7 @@ registerTool({
       }
 
       encoder.finish();
-      await browser.close();
+      await closeBrowser(browser);
       browser = null;
 
       const gifBuffer = encoder.out.getData();
@@ -123,7 +120,7 @@ registerTool({
         ],
       };
     } catch (err) {
-      if (browser) await browser.close();
+      await closeBrowser(browser);
       return {
         content: [
           {
@@ -136,28 +133,3 @@ registerTool({
     }
   },
 });
-
-function buildHtml(
-  svg: string,
-  gsapCode: string,
-  width: number,
-  height: number
-): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-<style>
-  * { margin: 0; padding: 0; }
-  body { width: ${width}px; height: ${height}px; overflow: hidden; background: white; }
-  svg { width: 100%; height: 100%; }
-</style>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"><\/script>
-</head>
-<body>
-${svg}
-<script>
-  ${gsapCode}
-<\/script>
-</body>
-</html>`;
-}

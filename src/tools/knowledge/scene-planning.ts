@@ -5,11 +5,12 @@ import { queryKnowledge } from "../../knowledge-query.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const KNOWLEDGE_DIR = join(__dirname, "../../knowledge/scene");
+const WORKFLOW_DIR = join(__dirname, "../../knowledge/workflow");
 
 registerTool({
   name: "scene_planning_reference",
   description:
-    "Query scene planning reference: how to organize SVGs into animatable layers (background/midground/foreground), parallax layers, interactive hotspots, z-ordering, group hierarchy, and naming conventions for elements (IDs, classes, data attributes, selector patterns for GSAP).",
+    "Query scene planning and workflow reference: how to organize SVGs into animatable layers (background/midground/foreground), parallax layers, interactive hotspots, z-ordering, group hierarchy, naming conventions, AND the iterative animation workflow (tool usage order, quality checklist, common mistakes to avoid).",
   inputSchema: {
     type: "object",
     properties: {

@@ -317,6 +317,8 @@ Clips content to a shape boundary. Pixels are either fully visible or fully hidd
 
 **Key attributes:** `id`, `clipPathUnits` (`userSpaceOnUse`|`objectBoundingBox`)
 
+**Animation:** Animate the clip shape's attributes with GSAP `attr: {}` for reveal effects. Start with `height: 0` to hide, animate to full height to reveal. See `gsap_reference` → "Clip-Path & Mask Animation" for patterns and code examples.
+
 ### `<mask>` — Soft Mask
 
 Uses luminance (white = visible, black = hidden, gray = semi-transparent) for soft-edged masking.
@@ -335,6 +337,8 @@ Uses luminance (white = visible, black = hidden, gray = semi-transparent) for so
 ```
 
 **Key attributes:** `id`, `maskUnits`, `maskContentUnits`, `x`, `y`, `width`, `height`
+
+**Animation:** Animate mask shapes for soft-edge wipes and fades. White areas = visible, black = hidden, gray = semi-transparent. See `gsap_reference` → "Clip-Path & Mask Animation" for patterns.
 
 ---
 

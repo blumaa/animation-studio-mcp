@@ -6,7 +6,7 @@ import { renderSvgToPng, getSvgDimensions } from "../../rendering/resvg-renderer
 registerTool({
   name: "inspect_element",
   description:
-    "Isolate and render a specific SVG element by ID. Returns the element rendered solo with its bounding box, plus a text description of its attributes, transform chain, and position. Useful for verifying individual elements before composing a full scene.",
+    "Isolate and render a specific SVG element by ID. Returns the element rendered solo with its bounding box, plus a text description of its attributes, transform chain, and position. Use this when an element looks wrong in the full scene — inspect it solo to see its exact shape and position. Especially useful for checking if accessories (hats, helmets, masks) are obscuring character features, or if small elements are actually visible.",
   inputSchema: {
     type: "object",
     properties: {

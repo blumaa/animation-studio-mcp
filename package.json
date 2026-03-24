@@ -1,6 +1,6 @@
 {
   "name": "animation-studio-mcp",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "MCP server that gives Claude animation knowledge and visual tools for SVG + GSAP work",
   "type": "module",
   "bin": "./server.ts",
@@ -14,6 +14,7 @@
     "@resvg/resvg-js": "^2.6.0",
     "fast-xml-parser": "^4.3.0",
     "gif-encoder-2": "^1.0.5",
+    "hono": "^4.12.8",
     "playwright": "^1.58.2",
     "sharp": "^0.33.0",
     "zod": "^3.22.0"

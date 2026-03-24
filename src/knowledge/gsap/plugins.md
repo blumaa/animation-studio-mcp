@@ -102,7 +102,7 @@ end: "+=500"              // 500px after start
 end: "bottom top"         // bottom of trigger hits top of viewport
 ```
 
-## MorphSVG (Club GSAP)
+## MorphSVG (Free)
 
 Morph between SVG path shapes.
 
@@ -146,9 +146,37 @@ MorphSVG converts `<circle>`, `<rect>`, `<ellipse>`, `<polygon>`, `<polyline>` t
 gsap.to("circle", { morphSVG: "rect", duration: 1 });
 ```
 
-**Pricing:** Requires Club GSAP membership (from $99/year "Simply Green" tier). Free on CodePen for experimentation.
+### Toggle morph with color change
 
-## DrawSVG (Club GSAP)
+```js
+// Morph bird to flower with fill color transition
+gsap.to("#bird-path", {
+  morphSVG: "#flower-path",
+  fill: "#E8A0B4",
+  duration: 1.5,
+  ease: "power2.inOut",
+});
+
+// Morph back using raw path data
+gsap.to("#bird-path", {
+  morphSVG: "M 140,-2 C 118,-4 ... Z",
+  fill: "#7EB5D6",
+  duration: 1.5,
+  ease: "power2.inOut",
+});
+```
+
+### CDN script tag
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/MorphSVGPlugin.min.js"></script>
+<script>
+  gsap.registerPlugin(MorphSVGPlugin);
+</script>
+```
+
+## DrawSVG (Free)
 
 Animate SVG stroke drawing/erasing.
 
@@ -247,7 +275,7 @@ gsap.to(".car", {
 });
 ```
 
-## SplitText (Club GSAP)
+## SplitText (Free)
 
 Split text elements into individually animatable characters, words, or lines.
 
@@ -418,23 +446,32 @@ Draggable.create(".draggable", {
 });
 ```
 
-**Note:** `inertia: true` requires the InertiaPlugin (Club GSAP). Without it, elements stop immediately on release.
+**Note:** `inertia: true` requires the InertiaPlugin (Free). Without it, elements stop immediately on release.
 
 ## Plugin Availability Summary
 
-| Plugin         | Availability   | Notes                                    |
-|----------------|----------------|------------------------------------------|
-| ScrollTrigger  | Free           | Included in GSAP core install            |
-| MotionPath     | Free           | Included in GSAP core install            |
-| Flip           | Free           | Included in GSAP core install            |
-| Draggable      | Free           | Included in GSAP core install            |
-| MorphSVG       | Club GSAP      | From $99/year (Simply Green)             |
-| DrawSVG        | Club GSAP      | From $99/year (Simply Green)             |
-| SplitText      | Club GSAP      | From $99/year (Simply Green)             |
-| CustomEase     | Club GSAP      | From $99/year (Simply Green)             |
-| InertiaPlugin  | Club GSAP      | Required for Draggable throw physics     |
-| ScrambleText   | Club GSAP      | Randomized text reveal effect            |
-| Physics2D      | Club GSAP      | Velocity-based physics                   |
-| PhysicsProps   | Club GSAP      | Per-property physics                     |
+**As of 2025, ALL GSAP plugins are 100% FREE** — including MorphSVG, DrawSVG, SplitText, and all former "Club GSAP" plugins. This was made possible by Webflow's sponsorship. Free for both personal and commercial use.
 
-All Club GSAP plugins are free to use on CodePen, CodeSandbox, and StackBlitz for experimentation.
+| Plugin         | CDN (jsdelivr)                                                    |
+|----------------|------------------------------------------------------------------|
+| ScrollTrigger  | `cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js`         |
+| MorphSVG       | `cdn.jsdelivr.net/npm/gsap@3/dist/MorphSVGPlugin.min.js`        |
+| DrawSVG        | `cdn.jsdelivr.net/npm/gsap@3/dist/DrawSVGPlugin.min.js`         |
+| SplitText      | `cdn.jsdelivr.net/npm/gsap@3/dist/SplitText.min.js`             |
+| MotionPath     | `cdn.jsdelivr.net/npm/gsap@3/dist/MotionPathPlugin.min.js`      |
+| Flip           | `cdn.jsdelivr.net/npm/gsap@3/dist/Flip.min.js`                  |
+| Draggable      | `cdn.jsdelivr.net/npm/gsap@3/dist/Draggable.min.js`             |
+| CustomEase     | `cdn.jsdelivr.net/npm/gsap@3/dist/CustomEase.min.js`            |
+| InertiaPlugin  | `cdn.jsdelivr.net/npm/gsap@3/dist/InertiaPlugin.min.js`         |
+| ScrambleText   | `cdn.jsdelivr.net/npm/gsap@3/dist/ScrambleTextPlugin.min.js`    |
+| Physics2D      | `cdn.jsdelivr.net/npm/gsap@3/dist/Physics2DPlugin.min.js`       |
+| PhysicsProps   | `cdn.jsdelivr.net/npm/gsap@3/dist/PhysicsPropsPlugin.min.js`    |
+
+**Note:** The cdnjs URLs (`cdnjs.cloudflare.com/ajax/libs/gsap/...`) do NOT include the former Club plugins. Use jsdelivr instead.
+
+**NPM:** All plugins are included in the `gsap` npm package:
+```js
+import { gsap } from "gsap";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+gsap.registerPlugin(MorphSVGPlugin);
+```

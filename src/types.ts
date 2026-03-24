@@ -74,6 +74,13 @@ export const AnimationPlanSchema = z.object({
   style: z.string().optional().describe("Animation style preference"),
 });
 
+// Validation tool schemas
+export const ValidateSceneSchema = z.object({
+  svg: z.string().optional().describe("SVG markup string"),
+  svgFilePath: z.string().optional().describe("Path to SVG file"),
+  strictMode: z.boolean().optional().default(false).describe("Treat warnings as errors"),
+});
+
 // Tool handler type
 export type ToolHandler = (args: Record<string, unknown>) => Promise<ToolResult>;
 

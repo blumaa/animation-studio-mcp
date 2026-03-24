@@ -9,7 +9,7 @@ const KNOWLEDGE_BASE = join(__dirname, "../../knowledge");
 registerTool({
   name: "scene_blueprint",
   description:
-    "Generate a structured scene plan from a natural language description. Returns a layer breakdown, element list with suggested IDs, color palette, SVG structure, and animation opportunities. Use this BEFORE writing any SVG code to plan the scene architecture.",
+    "Generate a structured scene plan from a natural language description. Returns element list, color palette, SVG structure, coordinate guide, and animation opportunities. ALWAYS use FIRST before writing SVG.",
   inputSchema: {
     type: "object",
     properties: {
@@ -30,17 +30,17 @@ registerTool({
     const description = args.description as string;
     const style = args.style as string | undefined;
 
-    // Gather relevant knowledge to inform the blueprint
-    const [layerInfo, namingInfo, styleInfo] = await Promise.all([
-      queryKnowledge(join(KNOWLEDGE_BASE, "scene"), "layer structure group hierarchy"),
-      queryKnowledge(join(KNOWLEDGE_BASE, "scene"), "naming conventions ID class"),
+    // Gather relevant knowledge — only composition + style (dropped layer/naming to save tokens)
+    const compositionQuery = detectSceneType(description);
+    const [styleInfo, compositionInfo] = await Promise.all([
       style
         ? queryKnowledge(join(KNOWLEDGE_BASE, "styles"), style)
         : Promise.resolve(""),
+      queryKnowledge(join(KNOWLEDGE_BASE, "scene"), compositionQuery),
     ]);
 
     // Build the structured blueprint
-    const blueprint = buildBlueprint(description, style, layerInfo, namingInfo, styleInfo);
+    const blueprint = buildBlueprint(description, style, "", "", styleInfo, compositionInfo);
 
     return {
       content: [{ type: "text", text: blueprint }],
@@ -48,12 +48,24 @@ registerTool({
   },
 });
 
+function detectSceneType(description: string): string {
+  const d = description.toLowerCase();
+  if (d.includes("table") || d.includes("seated") || d.includes("sitting") || d.includes("kitchen") || d.includes("desk") || d.includes("restaurant"))
+    return "composition fundamentals seated table coordinate cheat sheet";
+  if (d.includes("outdoor") || d.includes("forest") || d.includes("sky") || d.includes("landscape") || d.includes("horizon") || d.includes("field") || d.includes("mountain"))
+    return "composition fundamentals outdoor horizon ground plane";
+  if (d.includes("standing") || d.includes("room") || d.includes("interior") || d.includes("hallway") || d.includes("corridor"))
+    return "composition fundamentals standing room character placement";
+  return "composition fundamentals viewBox zones coordinate cheat sheet";
+}
+
 function buildBlueprint(
   description: string,
   style: string | undefined,
   layerInfo: string,
   namingInfo: string,
-  styleInfo: string
+  styleInfo: string,
+  compositionInfo: string = ""
 ): string {
   // Extract key nouns from description for element list
   const elements = extractSceneElements(description);
@@ -153,15 +165,11 @@ ${elements
 \`\`\`
 `);
 
-  // Reference notes
-  sections.push(`## Reference Notes
-
-### From Layer Structure Knowledge:
-${summarize(layerInfo, 3)}
-
-### From Naming Conventions:
-${summarize(namingInfo, 3)}
-`);
+  // Append composition coordinate guide if available
+  if (compositionInfo) {
+    sections.push(`## Composition & Coordinate Guide\n`);
+    sections.push(compositionInfo);
+  }
 
   return sections.join("\n");
 }

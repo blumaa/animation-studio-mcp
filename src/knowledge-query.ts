@@ -102,7 +102,7 @@ function scoreSections(
   return scored
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
+    .slice(0, 2)
     .map((s) => s.section);
 }
 
